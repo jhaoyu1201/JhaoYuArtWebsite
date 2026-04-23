@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artist Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Noto+Serif+TC:wght@300;400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#0a0a0a; --deep:#111; --mid:#1a1a1a;
+  --grey-dark:#444; --grey:#888; --white:#f0ede8;
+  --accent:#c8c0b0; --glow:rgba(200,192,176,0.15);
+  --font-title:'Cinzel',serif; --font-body:'Noto Serif TC',serif;
+  --font-italic:'IM Fell English',serif;
+  --tr:all 0.4s cubic-bezier(.25,.46,.45,.94);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--white);font-family:var(--font-body);overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+button{font-family:var(--font-body);cursor:pointer;border:none;background:none;}
+
+#dust-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.5;}
+#site-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;
+  background:radial-gradient(ellipse at 20% 50%,#1c1a17 0%,#0a0a0a 60%),radial-gradient(ellipse at 80% 20%,#181614 0%,transparent 50%);}
+#site-bg-media{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:.35;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");}
+#main-site{position:relative;z-index:2;min-height:100vh;}
+
+/* HEADER */
+#site-header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;
+  justify-content:space-between;padding:1.2rem 3rem;
+  background:linear-gradient(to bottom,rgba(10,10,10,.95) 0%,transparent 100%);
+  border-bottom:1px solid rgba(200,192,176,.06);}
+#header-logo{font-family:var(--font-title);font-size:1.05rem;letter-spacing:.3em;color:var(--accent);text-transform:uppercase;}
+#header-right{display:flex;align-items:center;gap:1.5rem;}
+#lang-btn{font-family:var(--font-title);font-size:.7rem;letter-spacing:.2em;color:var(--grey);
+  border:1px solid var(--grey-dark);padding:.3rem .8rem;transition:var(--tr);text-transform:uppercase;}
+#lang-btn:hover{color:var(--accent);border-color:var(--accent);}
+#music-btn{font-size:1.4rem;transition:var(--tr);filter:grayscale(.5);display:flex;align-items:center;width:32px;height:32px;justify-content:center;}
+#music-btn:hover{transform:scale(1.15);filter:grayscale(0);}
+#music-btn img{width:28px;height:28px;object-fit:cover;border-radius:4px;}
+#admin-link{font-family:var(--font-title);font-size:.65rem;letter-spacing:.15em;color:var(--grey-dark);transition:var(--tr);text-transform:uppercase;}
+#admin-link:hover{color:var(--grey);}
+
+/* BANNER HERO */
+#hero{position:relative;z-index:2;padding-top:60px;}
+
+/* Banner strip */
+#hero-banner{
+  position:relative;width:100%;height:320px;overflow:hidden;
+  background:linear-gradient(135deg,#181614 0%,#0f0e0c 60%,#1a1714 100%);
+}
+#hero-banner-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;}
+#hero-banner-gradient{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom, rgba(10,10,10,0) 0%, rgba(10,10,10,0.5) 70%, rgba(10,10,10,1) 100%),
+             linear-gradient(to right, rgba(10,10,10,0.3) 0%, transparent 40%);
+}
+/* decorative text on banner */
+#hero-banner-deco{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  width:100%;max-width:1200px;padding:0 2rem;
+  pointer-events:none;
+}
+
+/* Avatar row — overlaps banner bottom */
+#hero-identity{
+  position:relative;
+  max-width:1200px;margin:0 auto;
+  padding:0 3rem;
+  display:flex;align-items:flex-end;gap:2rem;
+  margin-top:-60px;
+  z-index:2;
+}
+#hero-avatar-wrap{position:relative;flex-shrink:0;}
+.hero-ring{position:absolute;border-radius:50%;border:1px solid rgba(200,192,176,.08);
+  animation:ringPulse 4s ease-in-out infinite;pointer-events:none;}
+.hero-ring:nth-child(1){top:-14px;left:-14px;right:-14px;bottom:-14px;}
+.hero-ring:nth-child(2){top:-28px;left:-28px;right:-28px;bottom:-28px;animation-delay:1.5s;}
+@keyframes ringPulse{0%,100%{opacity:.3;transform:scale(1);}50%{opacity:.7;transform:scale(1.02);}}
+#hero-img{width:120px;height:120px;object-fit:cover;border-radius:50%;
+  border:3px solid rgba(200,192,176,.3);
+  box-shadow:0 0 40px rgba(200,192,176,.1),0 8px 32px rgba(0,0,0,.8);}
+#hero-default{width:120px;height:120px;border-radius:50%;border:3px solid rgba(200,192,176,.2);
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#1e1c18,#0f0e0c);font-size:2.8rem;}
+
+#hero-name-block{padding-bottom:.4rem;}
+#hero-title{font-family:var(--font-title);font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:900;
+  letter-spacing:.18em;color:var(--white);text-transform:uppercase;
+  text-shadow:0 0 30px rgba(200,192,176,.15);line-height:1.1;margin-bottom:.3rem;}
+#hero-subtitle{font-family:var(--font-italic);font-style:italic;font-size:.95rem;
+  color:var(--grey);letter-spacing:.1em;}
+#time-display{margin-left:auto;padding-bottom:.5rem;font-family:var(--font-title);
+  font-size:.75rem;letter-spacing:.25em;color:var(--grey);white-space:nowrap;}
+
+/* BIO SECTION */
+#bio-section{
+  position:relative;z-index:2;
+  max-width:1200px;margin:0 auto;
+  padding:3.5rem 3rem 4rem;
+  border-bottom:1px solid rgba(200,192,176,.07);
+}
+#bio-inner{max-width:680px;}
+#bio-tagline{
+  font-family:var(--font-title);font-size:.65rem;letter-spacing:.4em;
+  color:var(--grey-dark);text-transform:uppercase;margin-bottom:1rem;
+}
+#bio-title{
+  font-family:'IM Fell English',serif;font-style:italic;
+  font-size:clamp(1.8rem,4vw,3rem);line-height:1.25;
+  color:var(--white);margin-bottom:1.2rem;
+}
+#bio-title em{font-style:normal;color:var(--accent);}
+.bio-divider{width:48px;height:1px;background:linear-gradient(to right,var(--accent),transparent);margin-bottom:1.2rem;}
+#bio-text{
+  font-size:.9rem;line-height:1.9;color:rgba(240,237,232,.6);
+  letter-spacing:.04em;
+}
+
+
+/* SOCIAL */
+#social-section{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;
+  padding:1.5rem 2rem;position:relative;z-index:2;}
+.social-item{display:flex;flex-direction:column;align-items:center;gap:.4rem;transition:var(--tr);}
+.social-item:hover{transform:translateY(-4px);}
+.social-icon-wrap{width:48px;height:48px;border:1px solid var(--grey-dark);display:flex;align-items:center;
+  justify-content:center;font-size:1.4rem;transition:var(--tr);position:relative;overflow:hidden;}
+.social-icon-wrap::before{content:'';position:absolute;inset:0;background:var(--glow);opacity:0;transition:var(--tr);}
+.social-item:hover .social-icon-wrap{border-color:var(--accent);}
+.social-item:hover .social-icon-wrap::before{opacity:1;}
+.social-icon-wrap img{width:28px;height:28px;object-fit:contain;}
+.social-label{font-family:var(--font-title);font-size:.55rem;letter-spacing:.2em;color:var(--grey-dark);text-transform:uppercase;}
+
+/* SECTIONS */
+.section{position:relative;z-index:2;padding:5rem 2rem;max-width:1400px;margin:0 auto;}
+.section-label{font-family:var(--font-title);font-size:.65rem;letter-spacing:.4em;color:var(--grey-dark);text-transform:uppercase;margin-bottom:.4rem;}
+.section-title{font-family:var(--font-title);font-size:clamp(1.4rem,3vw,2rem);font-weight:600;letter-spacing:.15em;color:var(--white);margin-bottom:.4rem;}
+.section-line{width:60px;height:1px;background:linear-gradient(to right,var(--accent),transparent);margin-bottom:3rem;}
+.section-sep{display:flex;align-items:center;gap:1rem;max-width:1400px;margin:0 auto;padding:0 2rem;opacity:.25;}
+.section-sep::before,.section-sep::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,var(--accent));}
+.section-sep::after{background:linear-gradient(to left,transparent,var(--accent));}
+.sep-icon{font-size:.6rem;color:var(--accent);letter-spacing:.3em;}
+
+/* CAROUSEL */
+#artists-section{overflow:hidden;}
+.carousel-wrap{display:flex;align-items:center;gap:1rem;}
+.carousel-inner{display:flex;gap:1.5rem;overflow:hidden;flex:1;}
+.carousel-track{display:flex;gap:1.5rem;transition:transform .6s cubic-bezier(.25,.46,.45,.94);}
+.artist-card{flex:0 0 260px;background:linear-gradient(145deg,#181614,#111);
+  border:1px solid rgba(200,192,176,.08);position:relative;overflow:hidden;cursor:pointer;transition:var(--tr);}
+.artist-card::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.85));z-index:1;}
+.artist-card:hover{transform:translateY(-6px);border-color:rgba(200,192,176,.2);}
+.artist-card-img{width:100%;height:320px;object-fit:cover;}
+.artist-card-default{width:100%;height:320px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#1a1815,#0f0e0c);font-size:4rem;}
+.artist-card-info{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:1.2rem;}
+.artist-card-name{font-family:var(--font-title);font-size:.9rem;letter-spacing:.15em;color:var(--white);margin-bottom:.3rem;}
+.artist-card-link{font-size:.7rem;color:var(--grey);letter-spacing:.05em;}
+.carousel-btn{width:44px;height:44px;border:1px solid var(--grey-dark);display:flex;align-items:center;
+  justify-content:center;color:var(--grey);font-size:1.2rem;flex-shrink:0;transition:var(--tr);}
+.carousel-btn:hover{border-color:var(--accent);color:var(--accent);}
+.carousel-btn:disabled{opacity:.2;pointer-events:none;}
+
+/* PORTFOLIO */
+#portfolio-section{padding:5rem 2rem;max-width:1600px;margin:0 auto;position:relative;z-index:2;}
+.portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;}
+.portfolio-card{aspect-ratio:3/4;position:relative;overflow:hidden;cursor:pointer;background:#111;border:1px solid rgba(200,192,176,.06);}
+.portfolio-card:hover .portfolio-overlay{opacity:1;}
+.portfolio-card:hover .portfolio-thumb{transform:scale(1.05);}
+.portfolio-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease;}
+.portfolio-thumb-default{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(145deg,#161412,#0a0a0a);}
+.portfolio-overlay{position:absolute;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;opacity:0;transition:var(--tr);gap:.4rem;}
+.portfolio-overlay-title{font-family:var(--font-title);font-size:.85rem;letter-spacing:.15em;color:var(--white);text-align:center;padding:0 1rem;}
+.portfolio-overlay-date{font-size:.7rem;color:var(--grey);letter-spacing:.1em;}
+
+/* LIGHTBOX */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem;}
+#lightbox.active{display:flex;}
+#lightbox-inner{position:relative;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:1rem;}
+#lightbox-img{max-width:100%;max-height:80vh;object-fit:contain;border:1px solid rgba(200,192,176,.1);}
+#lightbox-title{font-family:var(--font-title);font-size:1rem;letter-spacing:.2em;color:var(--white);text-align:center;}
+#lightbox-date{font-size:.8rem;color:var(--grey);letter-spacing:.1em;margin-top:.3rem;text-align:center;}
+#lightbox-close{position:absolute;top:-2rem;right:-1rem;font-size:1.5rem;color:var(--grey);cursor:pointer;transition:var(--tr);}
+#lightbox-close:hover{color:var(--white);}
+
+/* FOOTER */
+footer{position:relative;z-index:2;text-align:center;padding:3rem 2rem;border-top:1px solid rgba(200,192,176,.06);}
+footer p{font-family:var(--font-title);font-size:.6rem;letter-spacing:.3em;color:var(--grey-dark);text-transform:uppercase;}
+</style>
+</head>
+<body>
+<canvas id="dust-canvas"></canvas>
+<div id="site-bg"></div>
+<div id="main-site">
+  <header id="site-header">
+    <div id="header-logo">ARTIST</div>
+    <div id="header-right">
+      <button id="lang-btn" onclick="toggleLang()">EN</button>
+      <button id="music-btn" onclick="toggleMusic()" title="背景音樂">
+        <span id="music-emoji">🎵</span>
+        <img id="music-img" style="display:none" src="" alt="">
+      </button>
+      <a id="admin-link" href="/admin.html">後台</a>
+    </div>
+  </header>
+
+  <section id="hero">
+    <!-- Banner -->
+    <div id="hero-banner">
+      <img id="hero-banner-img" src="" style="display:none" alt="banner">
+      <div id="hero-banner-gradient"></div>
+    </div>
+    <!-- Avatar + Name row -->
+    <div id="hero-identity">
+      <div id="hero-avatar-wrap">
+        <div class="hero-ring"></div><div class="hero-ring"></div>
+        <img id="hero-img" style="display:none" src="" alt="Avatar">
+        <div id="hero-default">✦</div>
+      </div>
+      <div id="hero-name-block">
+        <h1 id="hero-title">ARTIST</h1>
+        <p id="hero-subtitle"></p>
+      </div>
+      <div id="time-display">--:--:-- TWN</div>
+    </div>
+  </section>
+
+  <!-- Bio -->
+  <div id="bio-section">
+    <div id="bio-inner">
+      <div id="bio-tagline"></div>
+      <div id="bio-title"></div>
+      <div class="bio-divider"></div>
+      <p id="bio-text"></p>
+    </div>
+  </div>
+
+  <div id="social-section"></div>
+  <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
+
+  <section class="section" id="artists-section">
+    <div class="section-label" id="lbl-artists">精選收藏</div>
+    <div class="section-title" id="ttl-artists">喜愛的藝術家</div>
+    <div class="section-line"></div>
+    <div class="carousel-wrap">
+      <button class="carousel-btn" id="c-prev" onclick="carouselNav(-1)">&#8592;</button>
+      <div class="carousel-inner"><div class="carousel-track" id="carousel-track"></div></div>
+      <button class="carousel-btn" id="c-next" onclick="carouselNav(1)">&#8594;</button>
+    </div>
+  </section>
+
+  <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
+
+  <section id="portfolio-section">
+    <div class="section-label" id="lbl-portfolio">作品</div>
+    <div class="section-title" id="ttl-portfolio">作品集</div>
+    <div class="section-line"></div>
+    <div class="portfolio-grid" id="portfolio-grid"></div>
+  </section>
+
+  <footer><p id="footer-text">© 2024 · 版權所有</p></footer>
+</div>
+
+<div id="lightbox" onclick="closeLightbox(event)">
+  <div id="lightbox-inner">
+    <span id="lightbox-close" onclick="closeLightbox()">✕</span>
+    <img id="lightbox-img" src="" alt="">
+    <div><div id="lightbox-title"></div><div id="lightbox-date"></div></div>
+  </div>
+</div>
+
+<audio id="bgm" loop></audio>
+<audio id="sfx"></audio>
+
+<script>
+const i18n = {
+  zh: { lang:'EN', adminLink:'後台', artistsLabel:'精選收藏', artistsTitle:'喜愛的藝術家', portfolioLabel:'作品', portfolioTitle:'作品集', footer:'© 2024 · 版權所有' },
+  en: { lang:'中', adminLink:'Admin', artistsLabel:'CURATED', artistsTitle:'Beloved Artists', portfolioLabel:'WORKS', portfolioTitle:'Portfolio', footer:'© 2024 · All Rights Reserved' },
+};
+let lang = 'zh', musicOn = false, carouselOffset = 0;
+let artistsData = [], portfolioData = [], siteConfig = {};
+
+async function init() {
+  // Auto-detect: if running via Node.js server use API, otherwise use static data.json
+  const isStatic = window.location.protocol !== 'http:' && !window.location.hostname.includes('localhost') && !window.location.port;
+  const useApi   = window.location.port === '3000' || window.location.hostname === 'localhost';
+
+  let cfg, artists, portfolio, socials;
+
+  if (useApi) {
+    // Local Node.js server — use REST API
+    [cfg, artists, portfolio, socials] = await Promise.all([
+      fetch('/api/config').then(r=>r.json()),
+      fetch('/api/artists').then(r=>r.json()),
+      fetch('/api/portfolio').then(r=>r.json()),
+      fetch('/api/socials').then(r=>r.json()),
+    ]);
+  } else {
+    // Static / GitHub Pages — read data.json
+    const d = await fetch('data/data.json?t=' + Date.now()).then(r=>r.json());
+    cfg      = d.config   || {};
+    artists  = d.artists  || [];
+    portfolio= d.portfolio|| [];
+    socials  = d.socials  || [];
+  }
+
+  artistsData = artists; portfolioData = portfolio; siteConfig = cfg;
+  applyConfig(cfg);
+  renderSocials(socials);
+  renderArtists();
+  renderPortfolio();
+  applyLang();
+  startClock();
+  initDust();
+  initSFX(cfg);
+}
+
+function assetPath(p) {
+  // On localhost:3000 use absolute paths, elsewhere use relative
+  if (window.location.port === '3000' || window.location.hostname === 'localhost') return '/' + p;
+  return p;
+}
+
+function applyConfig(cfg) {
+  document.getElementById('header-logo').textContent = cfg.title || 'ARTIST';
+  document.getElementById('hero-title').textContent  = cfg.title || 'ARTIST';
+  document.getElementById('hero-subtitle').textContent = cfg.subtitle || '';
+  document.title = cfg.title || 'Artist Portfolio';
+
+  // Banner
+  if (cfg.bannerFile) {
+    const bi = document.getElementById('hero-banner-img');
+    bi.src = assetPath(`assets/images/background/${cfg.bannerFile}`);
+    bi.style.display = 'block';
+  }
+
+  // Hero avatar
+  if (cfg.heroFile) {
+    document.getElementById('hero-img').src = assetPath(`assets/images/hero/${cfg.heroFile}`);
+    document.getElementById('hero-img').style.display = 'block';
+    document.getElementById('hero-default').style.display = 'none';
+  }
+
+  // Site background
+  const bg = document.getElementById('site-bg');
+  const old = bg.querySelector('#site-bg-media');
+  if (old) old.remove();
+  if (cfg.bgFile) {
+    let el = cfg.bgType === 'video'
+      ? Object.assign(document.createElement('video'), {autoplay:true,loop:true,muted:true,playsInline:true})
+      : document.createElement('img');
+    el.id = 'site-bg-media';
+    el.src = assetPath(`assets/images/background/${cfg.bgFile}`);
+    Object.assign(el.style, {position:'absolute',top:'0',left:'0',width:'100%',height:'100%',objectFit:'cover',opacity:'0.35'});
+    bg.appendChild(el);
+  }
+
+  // Bio
+  applyBio(cfg);
+
+  if (cfg.bgmFile) document.getElementById('bgm').src = assetPath(`assets/audio/${cfg.bgmFile}`);
+  if (cfg.musicIconFile) {
+    document.getElementById('music-emoji').style.display = 'none';
+    document.getElementById('music-img').src = assetPath(`assets/images/social/${cfg.musicIconFile}`);
+    document.getElementById('music-img').style.display = 'block';
+  }
+}
+
+function applyBio(cfg) {
+  const isEn = lang === 'en';
+  const tagline = (isEn ? cfg.bioTaglineEn : cfg.bioTagline) || '';
+  const rawTitle = (isEn ? cfg.bioTitleEn  : cfg.bioTitle)   || '';
+  const text     = (isEn ? cfg.bioTextEn   : cfg.bioText)    || '';
+
+  document.getElementById('bio-tagline').textContent = tagline;
+
+  // Support *word* syntax for accent colour in bio title
+  document.getElementById('bio-title').innerHTML = rawTitle.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  document.getElementById('bio-text').textContent = text;
+
+  // Hide bio section entirely if all fields empty
+  const bioVisible = tagline || rawTitle || text;
+  document.getElementById('bio-section').style.display = bioVisible ? '' : 'none';
+}
+
+function applyLang() {
+  const t = i18n[lang];
+  document.getElementById('lang-btn').textContent = t.lang;
+  document.getElementById('admin-link').textContent = t.adminLink;
+  document.getElementById('lbl-artists').textContent = t.artistsLabel;
+  document.getElementById('ttl-artists').textContent = t.artistsTitle;
+  document.getElementById('lbl-portfolio').textContent = t.portfolioLabel;
+  document.getElementById('ttl-portfolio').textContent = t.portfolioTitle;
+  document.getElementById('footer-text').textContent = t.footer;
+  applyBio(siteConfig);
+  renderArtists(); renderPortfolio();
+}
+function toggleLang() { lang = lang==='zh'?'en':'zh'; applyLang(); }
+
+function toggleMusic() {
+  const p = document.getElementById('bgm');
+  if (!p.src) return;
+  musicOn = !musicOn;
+  musicOn ? p.play().catch(()=>{}) : p.pause();
+  document.getElementById('music-btn').style.opacity = musicOn ? '1' : '0.5';
+}
+
+function initSFX(cfg) {
+  if (!cfg.sfxFile) return;
+  const sfx = document.getElementById('sfx');
+  sfx.src = assetPath(`assets/audio/${cfg.sfxFile}`);
+  document.addEventListener('click', () => { sfx.currentTime=0; sfx.play().catch(()=>{}); });
+}
+
+function renderSocials(socials) {
+  document.getElementById('social-section').innerHTML = socials.filter(s=>s.visible).map(s=>`
+    <a class="social-item" href="${s.url||'#'}" ${s.url?'target="_blank"':''}>
+      <div class="social-icon-wrap">${s.iconFile
+        ?`<img src="${assetPath('assets/images/social/'+s.iconFile)}">`
+        :`<span>${s.emoji||s.name[0]}</span>`}</div>
+      <span class="social-label">${s.name}</span>
+    </a>`).join('');
+}
+
+function renderArtists() {
+  const track = document.getElementById('carousel-track');
+  if (!artistsData.length) { track.innerHTML='<div style="color:var(--grey-dark);padding:2rem;font-size:.8rem;">'+(lang==='zh'?'尚未新增藝術家':'No artists yet')+'</div>'; return; }
+  track.innerHTML = artistsData.map(a => {
+    let host=''; try{host=new URL(a.url.includes('://')?a.url:'https://'+a.url).hostname;}catch(e){}
+    return `<a class="artist-card" href="${a.url||'#'}" ${a.url?'target="_blank"':''}>
+      ${a.imageFile
+        ?`<img class="artist-card-img" src="${assetPath('assets/images/artists/'+a.imageFile)}" alt="${a.name}">`
+        :`<div class="artist-card-default">✦</div>`}
+      <div class="artist-card-info">
+        <div class="artist-card-name">${a.name}</div>
+        ${host?`<div class="artist-card-link">↗ ${host}</div>`:''}
+      </div></a>`;
+  }).join('');
+  resetCarousel();
+}
+
+let carouselOff = 0;
+function resetCarousel() {
+  carouselOff = 0;
+  document.getElementById('carousel-track').style.transform = 'translateX(0)';
+  document.getElementById('c-prev').disabled = true;
+  const cw=276, inner=document.querySelector('.carousel-inner');
+  document.getElementById('c-next').disabled = artistsData.length <= Math.floor(inner.offsetWidth/cw);
+}
+function carouselNav(dir) {
+  const cw=276, inner=document.querySelector('.carousel-inner');
+  const vis=Math.floor(inner.offsetWidth/cw), max=Math.max(0,artistsData.length-vis);
+  carouselOff=Math.max(0,Math.min(max,carouselOff+dir));
+  document.getElementById('carousel-track').style.transform=`translateX(-${carouselOff*cw}px)`;
+  document.getElementById('c-prev').disabled=carouselOff===0;
+  document.getElementById('c-next').disabled=carouselOff>=max;
+}
+
+function renderPortfolio() {
+  const grid = document.getElementById('portfolio-grid');
+  if (!portfolioData.length) { grid.innerHTML=`<div style="grid-column:1/-1;color:var(--grey-dark);padding:2rem;font-size:.8rem;">${lang==='zh'?'尚未新增作品':'No works yet'}</div>`; return; }
+  grid.innerHTML = portfolioData.map((p,i) => {
+    const name = lang==='zh' ? p.nameZh : p.nameEn;
+    let thumbHtml = '';
+    if (p.imageFile) {
+      // If crop data exists, convert to object-position percentage
+      // crop stores x,y,w,h as fractions of the natural image dimensions (0–1)
+      // object-position needs: what % of the overflow to shift
+      // formula: posX% = x / (1 - w) * 100, posY% = y / (1 - h) * 100
+      let objPos = '50% 50%';
+      if (p.crop) {
+        const { x, y, w, h } = p.crop;
+        const px = w >= 1 ? 50 : Math.round((x / (1 - w)) * 100);
+        const py = h >= 1 ? 50 : Math.round((y / (1 - h)) * 100);
+        objPos = `${Math.max(0, Math.min(100, px))}% ${Math.max(0, Math.min(100, py))}%`;
+      }
+      thumbHtml = `<img class="portfolio-thumb" src="${assetPath('assets/images/portfolio/'+p.imageFile)}"
+        style="object-position:${objPos}" alt="${name}">`;
+    } else {
+      thumbHtml = `<div class="portfolio-thumb-default">✦</div>`;
+    }
+    return `<div class="portfolio-card" onclick="openLightbox(${i})">
+      ${thumbHtml}
+      <div class="portfolio-overlay">
+        <div class="portfolio-overlay-title">${name}</div>
+        <div class="portfolio-overlay-date">${p.date||''}</div>
+      </div></div>`;
+  }).join('');
+}
+
+function openLightbox(idx) {
+  const p = portfolioData[idx]; if(!p) return;
+  document.getElementById('lightbox-img').src = p.imageFile ? assetPath('assets/images/portfolio/'+p.imageFile) : '';
+  document.getElementById('lightbox-title').textContent = lang==='zh' ? p.nameZh : p.nameEn;
+  document.getElementById('lightbox-date').textContent  = p.date||'';
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLightbox(e) {
+  if (!e||e.target===document.getElementById('lightbox')||e.target.id==='lightbox-close')
+    document.getElementById('lightbox').classList.remove('active');
+}
+
+function startClock() {
+  const el=document.getElementById('time-display');
+  const tick=()=>{
+    const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));
+    const p=v=>String(v).padStart(2,'0');
+    el.textContent=`${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}  TWN`;
+  };
+  tick(); setInterval(tick,1000);
+}
+
+function initDust() {
+  const c=document.getElementById('dust-canvas'),ctx=c.getContext('2d');
+  let w,h;
+  const pts=Array.from({length:120},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,size:Math.random()*2+.3,vx:(Math.random()-.5)*.3,vy:-Math.random()*.5-.1,op:Math.random()*.6+.1,life:Math.random()}));
+  const resize=()=>{w=c.width=window.innerWidth;h=c.height=window.innerHeight;};
+  resize(); window.addEventListener('resize',resize);
+  const draw=()=>{
+    ctx.clearRect(0,0,w,h);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.life+=.003;
+      if(p.y<-10||p.life>1){p.x=Math.random()*w;p.y=h+10;p.life=0;p.vx=(Math.random()-.5)*.3;p.vy=-Math.random()*.5-.1;}
+      const a=Math.sin(p.life*Math.PI)*p.op;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=`rgba(220,215,205,${a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  };
+  draw();
+}
+
+init();
+</script>
+</body>
+</html>

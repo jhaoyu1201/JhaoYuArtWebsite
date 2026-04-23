@@ -1,0 +1,110 @@
+{
+  "config": {
+    "title": "JHAOYU",
+    "subtitle": "Fantasy & Darkness",
+    "bgFile": "587d00c9ee421418.mp4",
+    "bgType": "video",
+    "heroFile": "2e40b4104d0fcc96.png",
+    "bgmFile": "1837356de240c043.mp3",
+    "sfxFile": null,
+    "musicIconFile": "d9b8d59a66c33aba.png",
+    "bannerFile": "34396241e0543e51.jpg",
+    "bioTagline": "JHAOYU",
+    "bioTaglineEn": "JHAOYU",
+    "bioTitle": "WELCOME",
+    "bioTitleEn": "WELCOME",
+    "bioText": "我喜歡黑色",
+    "bioTextEn": ""
+  },
+  "socials": [
+    {
+      "id": 1,
+      "name": "ArtStation",
+      "url": "",
+      "iconFile": "fe0d552345f62aa5.png",
+      "visible": true,
+      "emoji": "🎨"
+    },
+    {
+      "id": 2,
+      "name": "Pixiv",
+      "url": "",
+      "iconFile": "0528130e03683ef1.png",
+      "visible": true,
+      "emoji": "📌"
+    },
+    {
+      "id": 3,
+      "name": "Pinterest",
+      "url": "",
+      "iconFile": "108af7eade1c1523.png",
+      "visible": true,
+      "emoji": "🖼"
+    },
+    {
+      "id": 4,
+      "name": "Instagram",
+      "url": "",
+      "iconFile": "149a878312bb8149.png",
+      "visible": true,
+      "emoji": "📷"
+    }
+  ],
+  "artists": [
+    {
+      "id": 1776923458021,
+      "name": "Liang Mark",
+      "url": "https://www.artstation.com/liangmark",
+      "imageFile": "af0e1d031562c4ec.jpg"
+    }
+  ],
+  "portfolio": [
+    {
+      "id": 1776921967699,
+      "nameZh": "測試",
+      "nameEn": "TEST",
+      "date": "2026-04-23",
+      "imageFile": "24114cd06265913c.jpg",
+      "crop": null
+    },
+    {
+      "id": 1776924415765,
+      "nameZh": "測試2",
+      "nameEn": "TEST2",
+      "date": "2026-04-23",
+      "imageFile": "ee75477a6c79ce50.jpg",
+      "crop": {
+        "x": 0,
+        "y": 0.06938949473040608,
+        "w": 1,
+        "h": 0.8096809680968097
+      }
+    },
+    {
+      "id": 1776924949909,
+      "nameZh": "測試03",
+      "nameEn": "TEST3",
+      "date": "2026-04-23",
+      "imageFile": "2764bdde46ef63a5.jpg",
+      "crop": {
+        "x": 0,
+        "y": 0.0010860378634211317,
+        "w": 1,
+        "h": 0.8566666666666666
+      }
+    },
+    {
+      "id": 1776924966154,
+      "nameZh": "測試04",
+      "nameEn": "TEST4",
+      "date": "2026-02-23",
+      "imageFile": "293559459255b6ba.jpg",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.7485380116959065
+      }
+    }
+  ]
+}
