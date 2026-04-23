@@ -137,23 +137,134 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;opac
 .social-label{font-family:var(--font-title);font-size:.55rem;letter-spacing:.2em;color:var(--grey-dark);text-transform:uppercase;}
 
 /* SECTIONS */
-.section{position:relative;z-index:2;padding:5rem 2rem;max-width:1400px;margin:0 auto;}
+.section{position:relative;z-index:2;padding:5rem 4rem;max-width:1400px;margin:0 auto;}
 .section-label{font-family:var(--font-title);font-size:.65rem;letter-spacing:.4em;color:var(--grey-dark);text-transform:uppercase;margin-bottom:.4rem;}
 .section-title{font-family:var(--font-title);font-size:clamp(1.4rem,3vw,2rem);font-weight:600;letter-spacing:.15em;color:var(--white);margin-bottom:.4rem;}
 .section-line{width:60px;height:1px;background:linear-gradient(to right,var(--accent),transparent);margin-bottom:3rem;}
-.section-sep{display:flex;align-items:center;gap:1rem;max-width:1400px;margin:0 auto;padding:0 2rem;opacity:.25;}
+.section-sep{display:flex;align-items:center;gap:1rem;max-width:1400px;margin:0 auto;padding:0 4rem;opacity:.25;}
 .section-sep::before,.section-sep::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,var(--accent));}
 .section-sep::after{background:linear-gradient(to left,transparent,var(--accent));}
 .sep-icon{font-size:.6rem;color:var(--accent);letter-spacing:.3em;}
 
-/* FEATURED WORKS */
-#featured-section{padding:5rem 2rem;max-width:1600px;margin:0 auto;position:relative;z-index:2;}
-.featured-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
-@media(max-width:900px){.featured-grid{grid-template-columns:repeat(2,1fr);}}
-@media(max-width:500px){.featured-grid{grid-template-columns:1fr;}}
-.featured-card{aspect-ratio:3/4;position:relative;overflow:hidden;cursor:pointer;background:#111;border:1px solid rgba(200,192,176,.06);}
-.featured-card:hover .portfolio-overlay{opacity:1;}
-.featured-card:hover .portfolio-thumb{transform:scale(1.05);}
+/* FEATURED SHOWCASE — 直式大圖 + 側邊縮圖 */
+#featured-section{position:relative;z-index:2;padding:5rem 0 0;}
+.featured-layout{
+  display:flex;
+  align-items:stretch;
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 4rem;
+  gap:0;
+}
+/* Side thumbnail column */
+.feat-side{
+  display:flex;
+  flex-direction:column;
+  gap:.5rem;
+  width:90px;
+  flex-shrink:0;
+  padding-right:1.2rem;
+  justify-content:center;
+}
+.feat-thumb{
+  width:90px;
+  height:122px;
+  object-fit:cover;
+  cursor:pointer;
+  opacity:.3;
+  border-left:2px solid transparent;
+  transition:var(--tr);
+  flex-shrink:0;
+}
+.feat-thumb.active{opacity:1;border-left-color:var(--accent);}
+.feat-thumb:hover{opacity:.65;}
+.feat-thumb-default{
+  width:90px;height:122px;flex-shrink:0;
+  background:#1a1815;display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;cursor:pointer;opacity:.3;border-left:2px solid transparent;transition:var(--tr);
+}
+.feat-thumb-default.active{opacity:1;border-left-color:var(--accent);}
+/* Main image area */
+.feat-main-wrap{
+  flex:1;
+  position:relative;
+  overflow:hidden;
+  background:#0f0e0c;
+  cursor:pointer;
+  min-height:600px;
+  max-height:85vh;
+}
+.featured-main-img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  transition:opacity .6s ease, transform 6s ease;
+}
+.featured-main-img.entering{transform:scale(1.03);}
+.featured-main-default{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:6rem;
+}
+/* Gradient overlay — bottom only */
+.featured-gradient-bottom{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom, transparent 50%, rgba(10,10,10,.75) 85%, rgba(10,10,10,.97) 100%);
+  z-index:1;pointer-events:none;
+}
+/* Info block inside main */
+.featured-info{
+  position:absolute;bottom:0;left:0;right:0;
+  z-index:3;padding:2rem 2.2rem 2rem;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;
+}
+.featured-eyebrow{
+  font-family:var(--font-title);font-size:.6rem;letter-spacing:.5em;
+  color:var(--accent);text-transform:uppercase;margin-bottom:.5rem;opacity:.7;
+}
+.featured-name{
+  font-family:var(--font-title);font-size:clamp(1.1rem,2vw,1.7rem);
+  font-weight:900;letter-spacing:.12em;color:var(--white);
+  text-transform:uppercase;line-height:1.15;margin-bottom:.3rem;
+  text-shadow:0 2px 16px rgba(0,0,0,.6);
+}
+.featured-date{
+  font-family:var(--font-italic);font-style:italic;
+  font-size:.85rem;color:var(--grey);letter-spacing:.08em;
+}
+.featured-view-btn{
+  flex-shrink:0;font-family:var(--font-title);font-size:.62rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--accent);
+  border:1px solid rgba(200,192,176,.3);padding:.6rem 1.3rem;
+  transition:var(--tr);background:transparent;white-space:nowrap;align-self:flex-end;
+}
+.featured-view-btn:hover{background:rgba(200,192,176,.1);border-color:var(--accent);}
+/* Counter */
+.featured-counter{
+  position:absolute;top:1.5rem;right:1.8rem;z-index:4;
+  font-family:var(--font-title);font-size:.62rem;letter-spacing:.2em;
+  color:rgba(200,192,176,.45);
+}
+/* Nav arrows on main */
+.featured-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+  width:42px;height:42px;border:1px solid rgba(200,192,176,.18);
+  background:rgba(10,10,10,.55);color:var(--grey);font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:var(--tr);backdrop-filter:blur(4px);
+}
+.featured-arrow:hover{border-color:var(--accent);color:var(--accent);background:rgba(10,10,10,.85);}
+#feat-prev{left:1rem;}
+#feat-next{right:1rem;}
+/* Section label above layout */
+.featured-header{max-width:1400px;margin:0 auto;padding:0 4rem 2rem;}
+.featured-header .section-label{margin-bottom:.4rem;font-size:.65rem;}
+.featured-header .section-title{font-family:var(--font-title);font-size:clamp(1.4rem,3vw,2rem);font-weight:600;letter-spacing:.15em;color:var(--white);margin-bottom:.4rem;}
+.featured-header .section-line{margin-bottom:0;}
+@media(max-width:700px){
+  .feat-side{display:none;}
+  .feat-main-wrap{min-height:70vw;}
+}
 
 /* CAROUSEL */
 #artists-section{overflow:hidden;}
@@ -175,7 +286,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;opac
 .carousel-btn:disabled{opacity:.2;pointer-events:none;}
 
 /* PORTFOLIO */
-#portfolio-section{padding:5rem 2rem;max-width:1600px;margin:0 auto;position:relative;z-index:2;}
+#portfolio-section{padding:5rem 4rem;max-width:1400px;margin:0 auto;position:relative;z-index:2;}
 .portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;}
 .portfolio-card{aspect-ratio:3/4;position:relative;overflow:hidden;cursor:pointer;background:#111;border:1px solid rgba(200,192,176,.06);}
 .portfolio-card:hover .portfolio-overlay{opacity:1;}
@@ -251,12 +362,34 @@ footer p{font-family:var(--font-title);font-size:.6rem;letter-spacing:.3em;color
   <div id="social-section"></div>
   <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
 
-  <!-- Featured Works -->
+  <!-- Featured Showcase -->
   <section id="featured-section">
-    <div class="section-label" id="lbl-featured">FEATURED</div>
-    <div class="section-title" id="ttl-featured">精選作品</div>
-    <div class="section-line"></div>
-    <div class="featured-grid" id="featured-grid"></div>
+    <div class="featured-header">
+      <div class="section-label" id="lbl-featured">FEATURED WORK</div>
+      <div class="section-title" id="ttl-featured">精選作品</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="featured-layout">
+      <!-- Side thumbnails -->
+      <div class="feat-side" id="featured-thumbs"></div>
+      <!-- Main image -->
+      <div class="feat-main-wrap" id="featured-showcase" onclick="featuredLightbox()">
+        <img class="featured-main-img" id="feat-main-img" src="" alt="" style="display:none">
+        <div class="featured-main-default" id="feat-main-default">✦</div>
+        <div class="featured-gradient-bottom"></div>
+        <div class="featured-counter" id="feat-counter"></div>
+        <button class="featured-arrow" id="feat-prev" onclick="event.stopPropagation();featNav(-1)">&#8592;</button>
+        <button class="featured-arrow" id="feat-next" onclick="event.stopPropagation();featNav(1)">&#8594;</button>
+        <div class="featured-info">
+          <div>
+            <div class="featured-eyebrow" id="lbl-featured-inner">精選作品</div>
+            <div class="featured-name" id="feat-name"></div>
+            <div class="featured-date" id="feat-date"></div>
+          </div>
+          <button class="featured-view-btn" onclick="event.stopPropagation();featuredLightbox()">查看完整圖</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
@@ -303,7 +436,7 @@ const i18n = {
   en: { lang:'中', artistsLabel:'CURATED', artistsTitle:'Beloved Artists', featuredLabel:'FEATURED', featuredTitle:'Featured Works', portfolioLabel:'WORKS', portfolioTitle:'Portfolio', footer:'© 2024 · All Rights Reserved' },
 };
 let lang = 'zh', musicOn = false, bgmStarted = false, carouselOffset = 0;
-let artistsData = [], portfolioData = [], featuredIds = [], siteConfig = {};
+let artistsData = [], portfolioData = [], featuredIds = [], featuredCrops = {}, siteConfig = {};
 
 async function init() {
   const useApi = window.location.port === '3000' || window.location.hostname === 'localhost';
@@ -320,8 +453,9 @@ async function init() {
     cfg = d.config||{}; artists = d.artists||[]; portfolio = d.portfolio||[]; socials = d.socials||[];
   }
   artistsData = artists; portfolioData = portfolio;
-  featuredIds = cfg.featuredIds || [];
-  siteConfig = cfg;
+  featuredIds   = cfg.featuredIds   || [];
+  featuredCrops = cfg.featuredCrops || {};
+  siteConfig    = cfg;
   applyConfig(cfg);
   renderSocials(socials);
   renderFeatured();
@@ -406,11 +540,18 @@ function applyLang() {
   document.getElementById('lang-btn').textContent       = t.lang;
   document.getElementById('lbl-artists').textContent    = t.artistsLabel;
   document.getElementById('ttl-artists').textContent    = t.artistsTitle;
-  document.getElementById('lbl-featured').textContent   = t.featuredLabel;
-  document.getElementById('ttl-featured').textContent   = t.featuredTitle;
   document.getElementById('lbl-portfolio').textContent  = t.portfolioLabel;
   document.getElementById('ttl-portfolio').textContent  = t.portfolioTitle;
   document.getElementById('footer-text').textContent    = t.footer;
+  // Featured labels
+  const eyebrow = document.getElementById('lbl-featured');
+  if (eyebrow) eyebrow.textContent = lang==='en' ? 'FEATURED WORK' : '精選作品';
+  const ttlFeatured = document.getElementById('ttl-featured');
+  if (ttlFeatured) ttlFeatured.textContent = lang==='en' ? 'Featured Works' : '精選作品';
+  const eyebrowInner = document.getElementById('lbl-featured-inner');
+  if (eyebrowInner) eyebrowInner.textContent = lang==='en' ? 'FEATURED' : '精選作品';
+  const viewBtn = document.querySelector('.featured-view-btn');
+  if (viewBtn) viewBtn.textContent = lang==='en' ? 'View Full' : '查看完整圖';
   applyBio(siteConfig);
   renderFeatured(); renderArtists(); renderPortfolio();
 }
@@ -452,38 +593,119 @@ function toggleMusic() {
   }
 }
 
-// ── Featured Works ─────────────────────────────────────
+// ── Featured Showcase ──────────────────────────────────
+let featItems = [], featIdx = 0, featAutoTimer = null;
+
 function renderFeatured() {
-  const grid = document.getElementById('featured-grid');
-  // Get featured items in order; fall back to first 4 if none set
-  let items = featuredIds.length
+  featItems = featuredIds.length
     ? featuredIds.map(id => portfolioData.find(p => p.id === id)).filter(Boolean)
     : portfolioData.slice(0, 4);
-  items = items.slice(0, 4);
+  featItems = featItems.slice(0, 4);
 
-  if (!items.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1;color:var(--grey-dark);padding:2rem;font-size:.8rem;">${lang==='zh'?'尚未設定精選作品':'No featured works set'}</div>`;
+  if (!featItems.length) {
+    document.getElementById('featured-section').style.display = 'none';
     return;
   }
-  grid.innerHTML = items.map(p => {
-    const name = lang==='zh' ? p.nameZh : p.nameEn;
-    const idx  = portfolioData.findIndex(x => x.id === p.id);
-    let objPos = '50% 50%';
-    if (p.crop) {
-      const {x,y,w,h} = p.crop;
-      const px = w>=1?50:Math.round((x/(1-w))*100);
-      const py = h>=1?50:Math.round((y/(1-h))*100);
-      objPos = `${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%`;
+  document.getElementById('featured-section').style.display = '';
+  featIdx = 0;
+  buildFeatThumbs();
+  showFeatSlide(0, false);
+  startFeatAuto();
+}
+
+function buildFeatThumbs() {
+  const wrap = document.getElementById('featured-thumbs');
+  wrap.innerHTML = featItems.map((p, i) => {
+    if (p.imageFile) {
+      const objPos = getCropPos(p);
+      return `<img class="feat-thumb${i===0?' active':''}"
+        src="${assetPath('assets/images/portfolio/'+p.imageFile)}"
+        style="object-position:${objPos}"
+        onclick="featNav(${i}, true)" alt="">`;
     }
-    return `<div class="featured-card" onclick="openLightbox(${idx})">
-      ${p.imageFile
-        ? `<img class="portfolio-thumb" src="${assetPath('assets/images/portfolio/'+p.imageFile)}" style="object-position:${objPos}" alt="${name}">`
-        : `<div class="portfolio-thumb-default">✦</div>`}
-      <div class="portfolio-overlay">
-        <div class="portfolio-overlay-title">${name}</div>
-        <div class="portfolio-overlay-date">${p.date||''}</div>
-      </div></div>`;
+    return `<div class="feat-thumb-default${i===0?' active':''}" onclick="featNav(${i}, true)">✦</div>`;
   }).join('');
+}
+
+function showFeatSlide(idx, animate=true) {
+  featIdx = idx;
+  const p = featItems[idx];
+  if (!p) return;
+  const name = lang === 'en' ? p.nameEn : p.nameZh;
+  const img  = document.getElementById('feat-main-img');
+  const def  = document.getElementById('feat-main-default');
+
+  if (p.imageFile) {
+    // Use featured-specific crop if available, else fall back to card crop
+    const fCrop = featuredCrops[p.id];
+    const objPos = fCrop ? getCropPos({crop: fCrop}) : getCropPos(p);
+    if (animate) {
+      img.style.opacity = '0';
+      setTimeout(() => {
+        img.src = assetPath('assets/images/portfolio/' + p.imageFile);
+        img.style.objectPosition = objPos;
+        img.style.display = 'block';
+        img.style.opacity = '1';
+        img.classList.add('entering');
+        setTimeout(() => img.classList.remove('entering'), 100);
+      }, 300);
+    } else {
+      img.src = assetPath('assets/images/portfolio/' + p.imageFile);
+      img.style.objectPosition = objPos;
+      img.style.display = 'block'; img.style.opacity = '1';
+    }
+    def.style.display = 'none';
+  } else {
+    img.style.display = 'none'; def.style.display = 'flex';
+  }
+
+  document.getElementById('feat-name').textContent  = name || '';
+  document.getElementById('feat-date').textContent  = p.date || '';
+  document.getElementById('feat-counter').textContent = `${idx+1} / ${featItems.length}`;
+
+  // Update thumbnails
+  document.querySelectorAll('.feat-thumb, .feat-thumb-default').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+
+  // Arrows
+  document.getElementById('feat-prev').style.opacity = featItems.length > 1 ? '1' : '0';
+  document.getElementById('feat-next').style.opacity = featItems.length > 1 ? '1' : '0';
+}
+
+function featNav(idxOrDir, absolute=false) {
+  stopFeatAuto();
+  let next;
+  if (absolute) {
+    next = idxOrDir;
+  } else {
+    next = (featIdx + idxOrDir + featItems.length) % featItems.length;
+  }
+  showFeatSlide(next, true);
+  startFeatAuto();
+}
+
+function startFeatAuto() {
+  stopFeatAuto();
+  if (featItems.length <= 1) return;
+  featAutoTimer = setInterval(() => {
+    showFeatSlide((featIdx + 1) % featItems.length, true);
+  }, 5000);
+}
+function stopFeatAuto() { if (featAutoTimer) { clearInterval(featAutoTimer); featAutoTimer = null; } }
+
+function featuredLightbox() {
+  const p = featItems[featIdx]; if (!p) return;
+  const idx = portfolioData.findIndex(x => x.id === p.id);
+  if (idx >= 0) openLightbox(idx);
+}
+
+function getCropPos(p) {
+  if (!p.crop) return '50% 50%';
+  const {x,y,w,h} = p.crop;
+  const px = w>=1?50:Math.round((x/(1-w))*100);
+  const py = h>=1?50:Math.round((y/(1-h))*100);
+  return `${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%`;
 }
 
 function renderSocials(socials) {
