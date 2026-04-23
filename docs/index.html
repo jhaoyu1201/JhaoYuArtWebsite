@@ -146,6 +146,15 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;opac
 .section-sep::after{background:linear-gradient(to left,transparent,var(--accent));}
 .sep-icon{font-size:.6rem;color:var(--accent);letter-spacing:.3em;}
 
+/* FEATURED WORKS */
+#featured-section{padding:5rem 2rem;max-width:1600px;margin:0 auto;position:relative;z-index:2;}
+.featured-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+@media(max-width:900px){.featured-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:500px){.featured-grid{grid-template-columns:1fr;}}
+.featured-card{aspect-ratio:3/4;position:relative;overflow:hidden;cursor:pointer;background:#111;border:1px solid rgba(200,192,176,.06);}
+.featured-card:hover .portfolio-overlay{opacity:1;}
+.featured-card:hover .portfolio-thumb{transform:scale(1.05);}
+
 /* CAROUSEL */
 #artists-section{overflow:hidden;}
 .carousel-wrap{display:flex;align-items:center;gap:1rem;}
@@ -205,7 +214,6 @@ footer p{font-family:var(--font-title);font-size:.6rem;letter-spacing:.3em;color
         <span id="music-emoji">🎵</span>
         <img id="music-img" style="display:none" src="" alt="">
       </button>
-      <a id="admin-link" href="/admin.html">後台</a>
     </div>
   </header>
 
@@ -243,8 +251,29 @@ footer p{font-family:var(--font-title);font-size:.6rem;letter-spacing:.3em;color
   <div id="social-section"></div>
   <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
 
+  <!-- Featured Works -->
+  <section id="featured-section">
+    <div class="section-label" id="lbl-featured">FEATURED</div>
+    <div class="section-title" id="ttl-featured">精選作品</div>
+    <div class="section-line"></div>
+    <div class="featured-grid" id="featured-grid"></div>
+  </section>
+
+  <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
+
+  <!-- Portfolio -->
+  <section id="portfolio-section">
+    <div class="section-label" id="lbl-portfolio">作品</div>
+    <div class="section-title" id="ttl-portfolio">作品集</div>
+    <div class="section-line"></div>
+    <div class="portfolio-grid" id="portfolio-grid"></div>
+  </section>
+
+  <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
+
+  <!-- Artists -->
   <section class="section" id="artists-section">
-    <div class="section-label" id="lbl-artists">精選收藏</div>
+    <div class="section-label" id="lbl-artists">CURATED</div>
     <div class="section-title" id="ttl-artists">喜愛的藝術家</div>
     <div class="section-line"></div>
     <div class="carousel-wrap">
@@ -252,15 +281,6 @@ footer p{font-family:var(--font-title);font-size:.6rem;letter-spacing:.3em;color
       <div class="carousel-inner"><div class="carousel-track" id="carousel-track"></div></div>
       <button class="carousel-btn" id="c-next" onclick="carouselNav(1)">&#8594;</button>
     </div>
-  </section>
-
-  <div class="section-sep"><span class="sep-icon">✦ ✦ ✦</span></div>
-
-  <section id="portfolio-section">
-    <div class="section-label" id="lbl-portfolio">作品</div>
-    <div class="section-title" id="ttl-portfolio">作品集</div>
-    <div class="section-line"></div>
-    <div class="portfolio-grid" id="portfolio-grid"></div>
   </section>
 
   <footer><p id="footer-text">© 2024 · 版權所有</p></footer>
@@ -279,21 +299,16 @@ footer p{font-family:var(--font-title);font-size:.6rem;letter-spacing:.3em;color
 
 <script>
 const i18n = {
-  zh: { lang:'EN', adminLink:'後台', artistsLabel:'精選收藏', artistsTitle:'喜愛的藝術家', portfolioLabel:'作品', portfolioTitle:'作品集', footer:'© 2024 · 版權所有' },
-  en: { lang:'中', adminLink:'Admin', artistsLabel:'CURATED', artistsTitle:'Beloved Artists', portfolioLabel:'WORKS', portfolioTitle:'Portfolio', footer:'© 2024 · All Rights Reserved' },
+  zh: { lang:'EN', artistsLabel:'精選收藏', artistsTitle:'喜愛的藝術家', featuredLabel:'FEATURED', featuredTitle:'精選作品', portfolioLabel:'作品', portfolioTitle:'作品集', footer:'© 2024 · 版權所有' },
+  en: { lang:'中', artistsLabel:'CURATED', artistsTitle:'Beloved Artists', featuredLabel:'FEATURED', featuredTitle:'Featured Works', portfolioLabel:'WORKS', portfolioTitle:'Portfolio', footer:'© 2024 · All Rights Reserved' },
 };
-let lang = 'zh', musicOn = false, carouselOffset = 0;
-let artistsData = [], portfolioData = [], siteConfig = {};
+let lang = 'zh', musicOn = false, bgmStarted = false, carouselOffset = 0;
+let artistsData = [], portfolioData = [], featuredIds = [], siteConfig = {};
 
 async function init() {
-  // Auto-detect: if running via Node.js server use API, otherwise use static data.json
-  const isStatic = window.location.protocol !== 'http:' && !window.location.hostname.includes('localhost') && !window.location.port;
-  const useApi   = window.location.port === '3000' || window.location.hostname === 'localhost';
-
+  const useApi = window.location.port === '3000' || window.location.hostname === 'localhost';
   let cfg, artists, portfolio, socials;
-
   if (useApi) {
-    // Local Node.js server — use REST API
     [cfg, artists, portfolio, socials] = await Promise.all([
       fetch('/api/config').then(r=>r.json()),
       fetch('/api/artists').then(r=>r.json()),
@@ -301,23 +316,21 @@ async function init() {
       fetch('/api/socials').then(r=>r.json()),
     ]);
   } else {
-    // Static / GitHub Pages — read data.json
     const d = await fetch('data/data.json?t=' + Date.now()).then(r=>r.json());
-    cfg      = d.config   || {};
-    artists  = d.artists  || [];
-    portfolio= d.portfolio|| [];
-    socials  = d.socials  || [];
+    cfg = d.config||{}; artists = d.artists||[]; portfolio = d.portfolio||[]; socials = d.socials||[];
   }
-
-  artistsData = artists; portfolioData = portfolio; siteConfig = cfg;
+  artistsData = artists; portfolioData = portfolio;
+  featuredIds = cfg.featuredIds || [];
+  siteConfig = cfg;
   applyConfig(cfg);
   renderSocials(socials);
+  renderFeatured();
   renderArtists();
   renderPortfolio();
   applyLang();
   startClock();
   initDust();
-  initSFX(cfg);
+  initAutoMusic(cfg);
 }
 
 function assetPath(p) {
@@ -390,31 +403,87 @@ function applyBio(cfg) {
 
 function applyLang() {
   const t = i18n[lang];
-  document.getElementById('lang-btn').textContent = t.lang;
-  document.getElementById('admin-link').textContent = t.adminLink;
-  document.getElementById('lbl-artists').textContent = t.artistsLabel;
-  document.getElementById('ttl-artists').textContent = t.artistsTitle;
-  document.getElementById('lbl-portfolio').textContent = t.portfolioLabel;
-  document.getElementById('ttl-portfolio').textContent = t.portfolioTitle;
-  document.getElementById('footer-text').textContent = t.footer;
+  document.getElementById('lang-btn').textContent       = t.lang;
+  document.getElementById('lbl-artists').textContent    = t.artistsLabel;
+  document.getElementById('ttl-artists').textContent    = t.artistsTitle;
+  document.getElementById('lbl-featured').textContent   = t.featuredLabel;
+  document.getElementById('ttl-featured').textContent   = t.featuredTitle;
+  document.getElementById('lbl-portfolio').textContent  = t.portfolioLabel;
+  document.getElementById('ttl-portfolio').textContent  = t.portfolioTitle;
+  document.getElementById('footer-text').textContent    = t.footer;
   applyBio(siteConfig);
-  renderArtists(); renderPortfolio();
+  renderFeatured(); renderArtists(); renderPortfolio();
 }
 function toggleLang() { lang = lang==='zh'?'en':'zh'; applyLang(); }
+
+// ── Auto-play BGM on first click ───────────────────────
+function initAutoMusic(cfg) {
+  if (cfg.sfxFile) {
+    document.getElementById('sfx').src = assetPath(`assets/audio/${cfg.sfxFile}`);
+  }
+  if (!cfg.bgmFile) return;
+  document.addEventListener('click', function startBgm() {
+    if (bgmStarted) return;
+    bgmStarted = true;
+    const p = document.getElementById('bgm');
+    p.play().then(() => {
+      musicOn = true;
+      document.getElementById('music-btn').style.opacity = '1';
+    }).catch(()=>{});
+    // Still fire SFX on every click
+    if (cfg.sfxFile) {
+      document.addEventListener('click', () => {
+        const s = document.getElementById('sfx');
+        s.currentTime = 0; s.play().catch(()=>{});
+      });
+    }
+  });
+}
 
 function toggleMusic() {
   const p = document.getElementById('bgm');
   if (!p.src) return;
-  musicOn = !musicOn;
-  musicOn ? p.play().catch(()=>{}) : p.pause();
-  document.getElementById('music-btn').style.opacity = musicOn ? '1' : '0.5';
+  if (musicOn) {
+    p.pause(); musicOn = false;
+    document.getElementById('music-btn').style.opacity = '0.5';
+  } else {
+    p.play().catch(()=>{}); musicOn = true;
+    document.getElementById('music-btn').style.opacity = '1';
+  }
 }
 
-function initSFX(cfg) {
-  if (!cfg.sfxFile) return;
-  const sfx = document.getElementById('sfx');
-  sfx.src = assetPath(`assets/audio/${cfg.sfxFile}`);
-  document.addEventListener('click', () => { sfx.currentTime=0; sfx.play().catch(()=>{}); });
+// ── Featured Works ─────────────────────────────────────
+function renderFeatured() {
+  const grid = document.getElementById('featured-grid');
+  // Get featured items in order; fall back to first 4 if none set
+  let items = featuredIds.length
+    ? featuredIds.map(id => portfolioData.find(p => p.id === id)).filter(Boolean)
+    : portfolioData.slice(0, 4);
+  items = items.slice(0, 4);
+
+  if (!items.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;color:var(--grey-dark);padding:2rem;font-size:.8rem;">${lang==='zh'?'尚未設定精選作品':'No featured works set'}</div>`;
+    return;
+  }
+  grid.innerHTML = items.map(p => {
+    const name = lang==='zh' ? p.nameZh : p.nameEn;
+    const idx  = portfolioData.findIndex(x => x.id === p.id);
+    let objPos = '50% 50%';
+    if (p.crop) {
+      const {x,y,w,h} = p.crop;
+      const px = w>=1?50:Math.round((x/(1-w))*100);
+      const py = h>=1?50:Math.round((y/(1-h))*100);
+      objPos = `${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%`;
+    }
+    return `<div class="featured-card" onclick="openLightbox(${idx})">
+      ${p.imageFile
+        ? `<img class="portfolio-thumb" src="${assetPath('assets/images/portfolio/'+p.imageFile)}" style="object-position:${objPos}" alt="${name}">`
+        : `<div class="portfolio-thumb-default">✦</div>`}
+      <div class="portfolio-overlay">
+        <div class="portfolio-overlay-title">${name}</div>
+        <div class="portfolio-overlay-date">${p.date||''}</div>
+      </div></div>`;
+  }).join('');
 }
 
 function renderSocials(socials) {
